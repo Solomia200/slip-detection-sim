@@ -1,0 +1,104 @@
+<!--
+Geometry of the soft capacitive taxel of Sarwar et al., "Touch, press and stroke: a soft
+capacitive sensor skin", Sci. Rep. 13:17390 (2023). Geometry and joints only: no springs,
+no capacitance.
+
+Axes: z up, +x from E3 to E1, +y from E2 to E4. Units: metres.
+
+Sourced from the paper (Fig. 1A):
+  bottom electrode 9x9 mm; top electrodes 3x3 mm; each top electrode overlaps the bottom
+  one by 1.5 mm; electrode gap 2.5 mm.
+Model assumptions (NOT from the paper):
+  the skin is split into 5 rigid bodies (centre 6x6 mm + 4 trapezoids, 12x12 mm in total);
+  skin thickness 0.6 mm; 1 g per body; joint ranges; electrode thickness 0.05 mm;
+  base plate 14x14x1 mm.
+-->
+<mujoco model="sarwar2023_taxel">
+  <statistic center="0 0 0.0015" extent="0.02"/>
+
+  <asset>
+    <!-- Convex prisms, vertices relative to the body origin; bottom face z = 0, top z = 0.6 mm. -->
+    <mesh name="skin_center" vertex="
+      -0.003 -0.003 0      0.003 -0.003 0      0.003 0.003 0      -0.003 0.003 0
+      -0.003 -0.003 0.0006 0.003 -0.003 0.0006 0.003 0.003 0.0006 -0.003 0.003 0.0006"/>
+    <mesh name="skin_E1" vertex="
+      -0.0015 -0.003 0      0.0015 -0.006 0      0.0015 0.006 0      -0.0015 0.003 0
+      -0.0015 -0.003 0.0006 0.0015 -0.006 0.0006 0.0015 0.006 0.0006 -0.0015 0.003 0.0006"/>
+    <mesh name="skin_E3" vertex="
+      0.0015 -0.003 0      -0.0015 -0.006 0      -0.0015 0.006 0      0.0015 0.003 0
+      0.0015 -0.003 0.0006 -0.0015 -0.006 0.0006 -0.0015 0.006 0.0006 0.0015 0.003 0.0006"/>
+    <mesh name="skin_E2" vertex="
+      -0.003 0.0015 0      -0.006 -0.0015 0      0.006 -0.0015 0      0.003 0.0015 0
+      -0.003 0.0015 0.0006 -0.006 -0.0015 0.0006 0.006 -0.0015 0.0006 0.003 0.0015 0.0006"/>
+    <mesh name="skin_E4" vertex="
+      -0.003 -0.0015 0      -0.006 0.0015 0      0.006 0.0015 0      0.003 -0.0015 0
+      -0.003 -0.0015 0.0006 -0.006 0.0015 0.0006 0.006 0.0015 0.0006 0.003 -0.0015 0.0006"/>
+  </asset>
+
+  <default>
+    <!-- Skin: contype=1, conaffinity=0. It touches objects whose conaffinity has bit 1
+         (slipsim objects do), but never the neighbouring skin bodies or the base. -->
+    <default class="skin">
+      <geom type="mesh" mass="0.001" contype="1" conaffinity="0" rgba="0.85 0.8 0.7 0.45"/>
+      <joint type="slide"/>
+    </default>
+    <!-- Visual only: no contact and no mass. -->
+    <default class="electrode">
+      <geom type="box" contype="0" conaffinity="0" density="0" rgba="0.8 0.45 0.15 1"/>
+    </default>
+  </default>
+
+  <worldbody>
+    <light pos="0 0 0.1" dir="0 0 -1"/>
+
+    <body name="base">
+      <geom name="base_plate" type="box" size="0.007 0.007 0.0005" pos="0 0 -0.00055"
+            contype="0" conaffinity="0" rgba="0.3 0.3 0.35 1"/>
+      <geom name="electrode_bottom" class="electrode" size="0.0045 0.0045 0.000025"
+            pos="0 0 -0.000025"/>
+
+      <body name="center" pos="0 0 0.0025" childclass="skin">
+        <joint name="center_x" axis="1 0 0" range="-0.0015 0.0015"/>
+        <joint name="center_y" axis="0 1 0" range="-0.0015 0.0015"/>
+        <joint name="center_z" axis="0 0 1" range="-0.0014 0.0005"/>
+        <geom name="skin_center" mesh="skin_center" rgba="0.9 0.88 0.8 0.45"/>
+      </body>
+
+      <body name="pad_E1" pos="0.0045 0 0.0025" childclass="skin">
+        <joint name="pad_E1_x" axis="1 0 0" range="-0.0015 0.0015"/>
+        <joint name="pad_E1_y" axis="0 1 0" range="-0.0015 0.0015"/>
+        <joint name="pad_E1_z" axis="0 0 1" range="-0.0014 0.0005"/>
+        <geom name="skin_E1" mesh="skin_E1"/>
+        <geom name="electrode_E1" class="electrode" size="0.0015 0.0015 0.000025" pos="0 0 0.000025"/>
+        <site name="site_E1" size="0.0003" rgba="1 0 0 1"/>
+      </body>
+
+      <body name="pad_E3" pos="-0.0045 0 0.0025" childclass="skin">
+        <joint name="pad_E3_x" axis="1 0 0" range="-0.0015 0.0015"/>
+        <joint name="pad_E3_y" axis="0 1 0" range="-0.0015 0.0015"/>
+        <joint name="pad_E3_z" axis="0 0 1" range="-0.0014 0.0005"/>
+        <geom name="skin_E3" mesh="skin_E3"/>
+        <geom name="electrode_E3" class="electrode" size="0.0015 0.0015 0.000025" pos="0 0 0.000025"/>
+        <site name="site_E3" size="0.0003" rgba="1 0 0 1"/>
+      </body>
+
+      <body name="pad_E2" pos="0 -0.0045 0.0025" childclass="skin">
+        <joint name="pad_E2_x" axis="1 0 0" range="-0.0015 0.0015"/>
+        <joint name="pad_E2_y" axis="0 1 0" range="-0.0015 0.0015"/>
+        <joint name="pad_E2_z" axis="0 0 1" range="-0.0014 0.0005"/>
+        <geom name="skin_E2" mesh="skin_E2"/>
+        <geom name="electrode_E2" class="electrode" size="0.0015 0.0015 0.000025" pos="0 0 0.000025"/>
+        <site name="site_E2" size="0.0003" rgba="1 0 0 1"/>
+      </body>
+
+      <body name="pad_E4" pos="0 0.0045 0.0025" childclass="skin">
+        <joint name="pad_E4_x" axis="1 0 0" range="-0.0015 0.0015"/>
+        <joint name="pad_E4_y" axis="0 1 0" range="-0.0015 0.0015"/>
+        <joint name="pad_E4_z" axis="0 0 1" range="-0.0014 0.0005"/>
+        <geom name="skin_E4" mesh="skin_E4"/>
+        <geom name="electrode_E4" class="electrode" size="0.0015 0.0015 0.000025" pos="0 0 0.000025"/>
+        <site name="site_E4" size="0.0003" rgba="1 0 0 1"/>
+      </body>
+    </body>
+  </worldbody>
+</mujoco>

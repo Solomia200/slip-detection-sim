@@ -1,0 +1,28 @@
+# Springs and dampers for sarwar2023.xml. Units: SI.
+
+k_normal: 4000.0    # N/m, whole sensor, z. Source: 1.6 N <-> 0.40 mm (Sarwar 2023, Fig. 4D / Fig. S5)
+k_shear: 1000.0     # N/m, whole sensor, x and y. Source: 0.8 N <-> 0.8 mm (Sarwar 2023, Fig. S11)
+
+# Share of the stiffness per body, proportional to area (36 and 27 of 144 mm2). Model assumption.
+share:
+  center: 0.25
+  pad: 0.1875       # each of pad_E1..E4
+
+damping_mass: 0.001 # kg; critical damping c = 2*sqrt(k*m). Technical, not from the paper
+k_coupling: 0.0     # N/m between neighbouring bodies; off in this version
+# Contact stiffness (MuJoCo solref time constant), technical, not from the paper.
+# Requirement: contact penetration << 40 um sensor resolution (paper), target ~2 um.
+# Measured 12 um at 0.001 s; penetration ~ timeconst^2, so 0.001/sqrt(6) ~ 0.0004 s -> 2 um.
+# Halving it again leaves the skin deflection unchanged (converged).
+contact_timeconst: 0.0004
+timestep: 0.0002    # s; MuJoCo needs timestep <= contact_timeconst / 2
+
+cone: elliptic           # technical: same slip threshold in every direction (pyramidal: ~71% on diagonals)
+noslip_iterations: 10    # technical: removes the creep of MuJoCo's soft friction (was ~mm/s under 0.8 N)
+
+# Capacitance (sensor model, used offline over the simulated displacements)
+capacitance:
+  C0: {E1: 14.0e-12, E2: 13.0e-12, E3: 14.0e-12, E4: 15.0e-12}   # F, at rest (Sarwar 2023, Fig. 4C)
+  gap: 2.5e-3          # m, electrode gap (Sarwar 2023, Supplementary S1.1)
+  L_eff: 5.0e-3        # m, effective overlap; FITTED to Fig. S11 (0.8 mm shear -> +16%), not measured
+  C_parasitic: 0.0     # F, constant stray capacitance; off for now
