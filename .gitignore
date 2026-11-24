@@ -27,6 +27,14 @@ MUJOCO_LOG.TXT
 .DS_Store
 Thumbs.db
 
+# Work in progress, not committed yet (remove a line here when it is ready to commit)
+CLAUDE.md
+basics/
+sensors/sarwar2023/test_*.py
+sensors/sarwar2023/experiments/
+sensors/sarwar2023/data/
+MJMODEL.TXT
+
 # Personal settings and secrets
 .env
 .claude/settings.local.json
